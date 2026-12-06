@@ -29,7 +29,11 @@ _PATTERNS = [
     r"\b(?:arquivo\w*|pasta\w*|diretorio\w*|documento\w*|pdf|planilha\w*|csv|"
     r"txt|leia|ler o|ler a|abr[ae]\w*|execut\w*|rod[ae]\w*|comando\w*|terminal|"
     r"powershell|cmd|instal\w*|desinstal\w*|aplicativo\w*|volume|"
-    r"musica|midia|tela|bateria|processo\w*|disco|memoria ram)\b",
+    r"musica|midia|tela|bateria|processo\w*|disco)\b",
+    # O próprio PC: "informações de desempenho da minha máquina" ia sem
+    # ferramentas e o modelo respondia que não podia ver o computador.
+    r"\b(?:pc|computador\w*|notebook|maquina|desempenho|performance|cpu|"
+    r"processador\w*|memoria|ram|gpu|placa de video|hardware)\b",
     # Contas e código.
     r"\b(?:calcul\w*|vezes|dividido|porcentagem|raiz quadrada|potencia|python|"
     r"codigo|script|funcao|algoritmo|regex)\b",
@@ -47,6 +51,10 @@ _PATTERNS = [
     r"|onde (?:eu )?parei|left off|donde lo deje|ou j en etais)\b",
 ]
 _REGEX = re.compile("|".join(f"(?:{p})" for p in _PATTERNS))
+
+# Quantas mensagens do usuário, contando a última, uma resposta curta pode
+# continuar.
+_CONTINUACAO = 4
 
 
 def needs_tools(text: str) -> bool:
@@ -80,15 +88,17 @@ def needs_other_tools(text: str) -> bool:
 
 
 def conversation_needs_tools(user_messages: Iterable[str]) -> bool:
-    """Olha a última mensagem e a anterior do usuário.
+    """Olha a última mensagem do usuário e as respostas curtas antes dela.
 
     "Qual o clima hoje?" -> "Em qual cidade?" -> "Sorocaba": a resposta curta
-    continua o pedido anterior, que precisava de busca.
+    continua o pedido anterior, que precisava de busca. Várias curtas seguidas
+    também: "mostra o desempenho do PC" -> "quero que você faça" -> "eu
+    autorizo, faça" ainda é o mesmo pedido.
     """
-    recent = list(user_messages)[-2:]
-    if not recent:
-        return False
-    if needs_tools(recent[-1]):
-        return True
-    # Só uma resposta curta continua o pedido anterior ("Sorocaba").
-    return len(recent) == 2 and len(recent[-1].split()) <= 4 and needs_tools(recent[0])
+    for text in reversed(list(user_messages)[-_CONTINUACAO:]):
+        if needs_tools(text):
+            return True
+        # Uma mensagem longa é assunto novo: o que veio antes dela não conta.
+        if len(text.split()) > 4:
+            return False
+    return False

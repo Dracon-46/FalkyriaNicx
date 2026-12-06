@@ -31,6 +31,8 @@ def test_small_talk_needs_no_tools(text):
         "lê o arquivo notas.txt",
         "aumenta o volume do pc",
         "quem ganhou o jogo ontem?",
+        "tras para mim as informações de desempenho da minha maquina",
+        "quanto de RAM o meu PC tem?",
     ],
 )
 def test_tool_requests_need_tools(text):
@@ -40,6 +42,18 @@ def test_tool_requests_need_tools(text):
 def test_short_answer_continues_a_tool_request():
     assert conversation_needs_tools(["Qual o clima de hoje?", "Sorocaba"])
     assert not conversation_needs_tools(["oi", "tudo bem?", "Sorocaba"])
+
+
+def test_several_short_answers_continue_a_tool_request():
+    pedido = "tras para mim as informações de desempenho da minha maquina"
+    assert conversation_needs_tools([pedido, "quero que voce faça"])
+    assert conversation_needs_tools(
+        [pedido, "quero que voce faça", "eu autorizo, faça"]
+    )
+    # Uma mensagem longa no meio é assunto novo.
+    assert not conversation_needs_tools(
+        [pedido, "me conta uma piada sobre programadores", "outra"]
+    )
 
 
 def _client(tools_on_demand=True):

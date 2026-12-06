@@ -650,7 +650,13 @@ def _status(t: str) -> Optional[Action]:
         r"|(?:status|estado) do (?:pc|computador|sistema|notebook)"
         r"|(?:uso|consumo) de (?:cpu|memoria|ram|processador|disco)"
         r"|quanto de (?:memoria|ram|disco)(?: livre| eu tenho| tem| sobrando)?"
-        r"|(?:o )?(?:pc|computador) (?:esta|ta) lento(?: por que)?",
+        r"|(?:o )?(?:pc|computador) (?:esta|ta) lento(?: por que)?"
+        # "traz pra mim as informações de desempenho da minha máquina"
+        r"|(?:(?:me )?(?:mostra|mostre|traz|traga|tras|passa|passe|ve|veja|ver"
+        r"|checa|cheque|verifica|verifique|quero ver)(?: (?:pra|para) mim)? )?"
+        r"(?:as |os |o |a )?(?:informacoes|info|dados|desempenho|performance"
+        r"|status|estado|uso)(?: de (?:desempenho|uso))?"
+        r" d[aoe] (?:minha |meu |esse |este )?(?:maquina|pc|computador|notebook)",
         t,
     ):
         return Action("status")

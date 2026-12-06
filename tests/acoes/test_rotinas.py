@@ -86,6 +86,12 @@ def test_say_when():
         ("Anota aí: comprar pão e café", "note_add", "comprar pão e café"),
         ("lê minhas anotações", "notes_list", ""),
         ("como tá o computador?", "status", ""),
+        (
+            "tras para mim as informações de desempenho da minha maquina",
+            "status",
+            "",
+        ),
+        ("mostra o uso do pc", "status", ""),
         ("abre a pasta downloads", "folder", "downloads"),
         ("abre meus documentos", "folder", "documentos"),
         ("tira um print", "screenshot", ""),
@@ -112,6 +118,7 @@ def test_parse_routines(text, kind, target):
         "Anotar à mão ajuda a memorizar?",
         "Me lembra as 3 leis de Newton",
         "Me lembra disso amanhã às 9",
+        "como melhorar o desempenho do meu pc?",
     ],
 )
 def test_parse_leaves_conversation_alone(text):
